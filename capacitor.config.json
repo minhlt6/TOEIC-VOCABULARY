@@ -1,0 +1,12 @@
+{
+  "appId": "com.minhlt6.toeicvocab",
+  "appName": "TOEIC Vocab Master",
+  "webDir": "app",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#4f46e5"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

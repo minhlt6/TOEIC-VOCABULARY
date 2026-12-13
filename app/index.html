@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="Ứng dụng học và ôn tập 5.304 từ vựng TOEIC ETS 2023 & ETS 2024 theo phương pháp lặp lại ngắt quãng SRS (Anki), Trắc nghiệm Listening/Reading, Luyện gõ và Ghép cặp." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TOEIC Vocab" />
+  <title>TOEIC Vocab Master — ETS 2023 & 2024 (5.304 từ)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">TV</div>
+        <div>
+          <div class="brand-name">TOEIC Vocab</div>
+          <div class="brand-sub">ETS 2023 & 2024</div>
+        </div>
+      </div>
+
+      <div class="sidebar-goal" id="sidebarGoal">
+        <div class="goal-head">
+          <span class="goal-title">Mục tiêu hôm nay</span>
+          <span class="streak-pill" id="streakBadge" title="Chuỗi ngày học liên tiếp">🔥 0 ngày</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="goalBar" style="width: 0%"></div>
+        </div>
+        <div class="goal-foot">
+          <span id="goalText">0 / 30 từ</span>
+          <span id="duePill" class="due-pill">0 cần ôn</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span><span>Tổng quan & Lộ trình</span>
+        </button>
+        <button class="nav-item" data-view="flashcard">
+          <span class="nav-icon">🃏</span><span>Flashcard SRS</span>
+        </button>
+        <button class="nav-item" data-view="quiz">
+          <span class="nav-icon">✅</span><span>Trắc nghiệm</span>
+        </button>
+        <button class="nav-item" data-view="typing">
+          <span class="nav-icon">⌨️</span><span>Luyện gõ chủ động</span>
+        </button>
+        <button class="nav-item" data-view="match">
+          <span class="nav-icon">⚡</span><span>Ghép cặp tốc độ</span>
+        </button>
+        <button class="nav-item" data-view="dictionary">
+          <span class="nav-icon">📚</span><span>Kho từ & Tra cứu</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm full-width" id="btnOpenSettings">
+          ⚙️ Cài đặt & Sao lưu
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <span class="brand-logo sm">TV</span>
+            <strong>TOEIC Vocab</strong>
+          </div>
+          <button class="deck-chip" id="btnDeckPicker" title="Đổi bộ từ đang học">
+            <span class="deck-chip-label">Bộ từ:</span>
+            <strong id="activeDeckLabel">🔥 Top Từ Tần Suất Cao</strong>
+            <span class="deck-chip-count" id="activeDeckCount">547</span>
+            <span class="chevron">▾</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <div class="voice-quick" title="Đổi giọng đọc TOEIC">
+            <select id="quickAccent" aria-label="Giọng đọc">
+              <option value="en-US">🇺🇸 US</option>
+              <option value="en-GB">🇬🇧 UK</option>
+              <option value="en-AU">🇦🇺 AU</option>
+            </select>
+            <select id="quickRate" aria-label="Tốc độ đọc">
+              <option value="0.75">0.75x</option>
+              <option value="1">1.0x</option>
+              <option value="1.2">1.2x</option>
+            </select>
+          </div>
+          <button class="icon-btn" id="btnThemeToggle" title="Chế độ Sáng / Tối" aria-label="Đổi giao diện Sáng Tối">🌙</button>
+          <button class="icon-btn mobile-only" id="btnMobileSettings" title="Cài đặt & Sao lưu" aria-label="Cài đặt">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Dynamic Content -->
+      <main class="content" id="mainContent">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero-card">
+            <div class="hero-info">
+              <div class="hero-kicker">LỘ TRÌNH CHINH PHỤC ETS 2023 & 2024</div>
+              <h1>Học từ vựng TOEIC nhớ lâu với SRS</h1>
+              <p class="hero-desc" id="heroSubtitle">
+                5.304 mục từ trọn bộ ETS 2023 (70 phần) & ETS 2024 (20 phần), có phiên âm IPA, giọng đọc Mỹ/Anh/Úc và 344 ảnh minh họa.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary btn-lg" id="btnSmartStart">🚀 Bắt đầu ôn ngay</button>
+                <button class="btn btn-secondary btn-lg" id="btnQuickQuiz">🎧 Luyện nghe trắc nghiệm</button>
+              </div>
+            </div>
+            <div class="hero-activity">
+              <div class="activity-title">Hoạt động 7 ngày qua</div>
+              <div class="mini-chart" id="weeklyChart"></div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <!-- TOEIC Power Decks -->
+          <div class="section-header">
+            <div>
+              <h2>Bộ thẻ chiến lược TOEIC</h2>
+              <p class="muted">Tối ưu điểm số bằng các nhóm từ trọng tâm và lặp lại nhiều nhất trong đề thi thật</p>
+            </div>
+          </div>
+          <div class="power-grid" id="powerDecksGrid"></div>
+
+          <!-- Book Matrix Switcher (ETS 2023 10x7 & ETS 2024 10x2) -->
+          <div class="section-header">
+            <div>
+              <h2>Bản đồ tiến độ theo từng Bộ đề</h2>
+              <p class="muted" id="matrixSubtitle">Bấm vào từng ô để học ngay · 🎧 Listening · 📖 Reading</p>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <div class="seg-control" id="matrixBookControl">
+                <button data-book="2024" class="active">📗 ETS 2024 (LC/RC)</button>
+                <button data-book="2023">📘 ETS 2023 (7 Part)</button>
+              </div>
+              <div class="matrix-legend">
+                <span><i class="dot dot-new"></i>Chưa học</span>
+                <span><i class="dot dot-mid"></i>Đang học</span>
+                <span><i class="dot dot-high"></i>Đã vững (≥70%)</span>
+              </div>
+            </div>
+          </div>
+          <div class="card matrix-wrap">
+            <div class="matrix-scroll" id="matrixContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: FLASHCARD SRS -->
+        <section class="view" id="view-flashcard">
+          <div class="study-toolbar">
+            <div class="toolbar-group">
+              <label class="seg-label">Mặt trước:</label>
+              <div class="seg-control" id="flashFrontControl">
+                <button data-front="en" class="active">Anh → Việt</button>
+                <button data-front="vi">Việt → Anh</button>
+                <button data-front="audio">🎧 Chỉ nghe</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <label class="check-pill">
+                <input type="checkbox" id="chkAutoSpeak" checked /> Tự đọc
+              </label>
+              <button class="btn btn-ghost btn-sm" id="btnAutoPlay" title="Tự động đọc và lật thẻ rảnh tay">▶ Nghe rảnh tay</button>
+              <button class="btn btn-ghost btn-sm" id="btnFlashShuffle" title="Xáo trộn thứ tự phiên hiện tại">🔀 Xáo trộn</button>
+              <select id="flashSessionSize" class="select-sm" title="Số thẻ mỗi phiên">
+                <option value="15">15 thẻ/phiên</option>
+                <option value="20" selected>20 thẻ/phiên</option>
+                <option value="30">30 thẻ/phiên</option>
+                <option value="50">50 thẻ/phiên</option>
+                <option value="0">Tất cả thẻ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="session-progress-bar">
+            <div class="sp-info">
+              <span id="flashProgressText">Thẻ 1 / 20</span>
+              <span id="flashSessionStats" class="muted"></span>
+            </div>
+            <div class="progress-track sm">
+              <div class="progress-fill" id="flashProgressFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="flashStage" class="flash-stage"></div>
+
+          <div id="flashActions" class="srs-actions hidden">
+            <button class="srs-btn srs-1" data-q="1">
+              <span class="srs-key">1</span>
+              <strong>Quên</strong>
+              <small id="intv-1">10 phút</small>
+            </button>
+            <button class="srs-btn srs-2" data-q="2">
+              <span class="srs-key">2</span>
+              <strong>Khó</strong>
+              <small id="intv-2">12 giờ</small>
+            </button>
+            <button class="srs-btn srs-3" data-q="3">
+              <span class="srs-key">3</span>
+              <strong>Nhớ</strong>
+              <small id="intv-3">1 ngày</small>
+            </button>
+            <button class="srs-btn srs-4" data-q="4">
+              <span class="srs-key">4</span>
+              <strong>Rất dễ</strong>
+              <small id="intv-4">4 ngày</small>
+            </button>
+          </div>
+
+          <div id="flashFlipHint" class="flip-hint-bar">
+            <button class="btn btn-primary btn-lg" id="btnFlipCard">Lật xem đáp án (Phím Space)</button>
+          </div>
+
+          <div class="shortcut-bar desktop-only">
+            <span><kbd>Space</kbd> Lật thẻ</span>
+            <span><kbd>1</kbd>–<kbd>4</kbd> Đánh giá SRS</span>
+            <span><kbd>R</kbd> Nghe phát âm</span>
+            <span><kbd>S</kbd> Đánh dấu sao</span>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MULTIPLE CHOICE QUIZ -->
+        <section class="view" id="view-quiz">
+          <div class="study-toolbar">
+            <div class="toolbar-group">
+              <div class="seg-control" id="quizModeControl">
+                <button data-qmode="en2vi" class="active">Anh → Việt</button>
+                <button data-qmode="vi2en">Việt → Anh</button>
+                <button data-qmode="audio2vi">🎧 Nghe → Nghĩa</button>
+                <button data-qmode="audio2en">🎧 Nghe → Từ Anh</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <label class="check-pill" title="Trả lời đúng tự nhảy ngay (~1s), trả lời sai ở lại 6s rồi tự chuyển câu">
+                <input type="checkbox" id="chkQuizAutoNext" checked /> ⚡ Tự chuyển câu
+              </label>
+              <select id="quizLength" class="select-sm">
+                <option value="10">10 câu</option>
+                <option value="20" selected>20 câu</option>
+                <option value="30">30 câu</option>
+                <option value="50">50 câu</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnQuizRestart">↻ Đề mới</button>
+            </div>
+          </div>
+
+          <div class="session-progress-bar">
+            <div class="sp-info">
+              <span id="quizProgressText">Câu 1 / 20</span>
+              <span id="quizScoreText" class="score-badge">Đúng: 0 · Sai: 0</span>
+            </div>
+            <div class="progress-track sm">
+              <div class="progress-fill" id="quizProgressFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="quizStage" class="quiz-stage"></div>
+        </section>
+
+        <!-- VIEW 4: ACTIVE RECALL TYPING -->
+        <section class="view" id="view-typing">
+          <div class="study-toolbar">
+            <div class="toolbar-group">
+              <div class="seg-control" id="typingModeControl">
+                <button data-tmode="meaning" class="active">Nhìn nghĩa → Gõ từ</button>
+                <button data-tmode="dictation">🎧 Nghe chép chính tả</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <select id="typingLength" class="select-sm">
+                <option value="10">10 từ</option>
+                <option value="15" selected>15 từ</option>
+                <option value="25">25 từ</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnTypingRestart">↻ Đợt mới</button>
+            </div>
+          </div>
+
+          <div class="session-progress-bar">
+            <div class="sp-info">
+              <span id="typingProgressText">Từ 1 / 15</span>
+              <span id="typingScoreText" class="score-badge">Đúng: 0 · Sai: 0</span>
+            </div>
+            <div class="progress-track sm">
+              <div class="progress-fill" id="typingProgressFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="typingStage" class="typing-stage"></div>
+        </section>
+
+        <!-- VIEW 5: SPEED MATCH -->
+        <section class="view" id="view-match">
+          <div class="study-toolbar">
+            <div class="toolbar-group">
+              <div class="match-hud">
+                <span class="hud-pill">⏱️ <strong id="matchTimer">0.0s</strong></span>
+                <span class="hud-pill">🏆 Kỷ lục: <strong id="matchBest">--</strong></span>
+                <span class="hud-pill">🎯 Còn lại: <strong id="matchRemaining">6</strong> cặp</span>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-primary btn-sm" id="btnMatchNew">⚡ Ván mới (6 cặp)</button>
+            </div>
+          </div>
+
+          <div id="matchStage" class="match-stage"></div>
+        </section>
+
+        <!-- VIEW 6: DICTIONARY EXPLORER -->
+        <section class="view" id="view-dictionary">
+          <div class="card filter-panel">
+            <div class="search-row">
+              <div class="search-box">
+                <span class="search-ico">🔍</span>
+                <input type="search" id="dictSearch" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt (có dấu hoặc không dấu), phiên âm IPA..." />
+              </div>
+              <button class="btn btn-primary" id="btnStudyFiltered">🃏 Học ngay kết quả lọc</button>
+            </div>
+            <div class="filter-row">
+              <select id="dictBook">
+                <option value="">Tất cả bộ đề (2023 & 2024)</option>
+                <option value="2024">📗 ETS 2024 (1.599 từ)</option>
+                <option value="2023">📘 ETS 2023 (3.705 từ)</option>
+              </select>
+              <select id="dictTest">
+                <option value="">Tất cả 10 Test</option>
+              </select>
+              <select id="dictPart">
+                <option value="">Tất cả Phần / Part</option>
+                <option value="LC">🎧 Listening (LC · 2024 & P1–4)</option>
+                <option value="RC">📖 Reading (RC · 2024 & P5–7)</option>
+                <option value="1">Part 1 (Tranh · 2023)</option>
+                <option value="2">Part 2 (Hỏi-Đáp · 2023)</option>
+                <option value="3">Part 3 (Hội thoại · 2023)</option>
+                <option value="4">Part 4 (Bài nói · 2023)</option>
+                <option value="5">Part 5 (Điền câu · 2023)</option>
+                <option value="6">Part 6 (Điền đoạn · 2023)</option>
+                <option value="7">Part 7 (Đọc hiểu · 2023)</option>
+              </select>
+              <select id="dictPos">
+                <option value="">Mọi từ loại</option>
+                <option value="n">Danh từ (n)</option>
+                <option value="v">Động từ (v)</option>
+                <option value="phrasal v">Cụm động từ (phrasal v)</option>
+                <option value="adj">Tính từ (adj)</option>
+                <option value="adv">Trạng từ (adv)</option>
+                <option value="phrase">Cụm từ (phrase)</option>
+                <option value="prep">Giới từ (prep)</option>
+              </select>
+              <select id="dictSpecial">
+                <option value="">Mọi nhóm đặc thù</option>
+                <option value="crossbook">🌟 Lặp lại CẢ 2023 & 2024</option>
+                <option value="highfreq">🔥 Tần suất cao (≥2 lần)</option>
+                <option value="paraphrase">🔁 Paraphrase Part 7 (=>)</option>
+                <option value="synonym">⚖️ Từ đồng nghĩa (=)</option>
+                <option value="hasimg">🖼️ Có ảnh minh họa</option>
+                <option value="starred">⭐ Đã đánh dấu sao</option>
+                <option value="weak">⚠️ Từ hay sai</option>
+              </select>
+              <select id="dictSrs">
+                <option value="">Mọi trạng thái SRS</option>
+                <option value="new">Chưa học</option>
+                <option value="learning">Đang học</option>
+                <option value="review">Đang ôn</option>
+                <option value="mastered">Đã thuộc</option>
+                <option value="due">Đến hạn ôn</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="btnDictClear">Xóa lọc</button>
+            </div>
+            <div class="dict-meta">
+              <span id="dictCountInfo">Hiển thị 0 từ</span>
+              <label class="check-pill">
+                <input type="checkbox" id="chkDictDedup" /> Gom từ trùng lặp
+              </label>
+            </div>
+          </div>
+
+          <div class="dict-list" id="dictList"></div>
+          <div class="dict-more-wrap" id="dictMoreWrap"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav" aria-label="Điều hướng di động">
+      <button class="bnav-item active" data-view="dashboard"><span>📊</span><small>Tổng quan</small></button>
+      <button class="bnav-item" data-view="flashcard"><span>🃏</span><small>Flashcard</small></button>
+      <button class="bnav-item" data-view="quiz"><span>✅</span><small>Trắc nghiệm</small></button>
+      <button class="bnav-item" data-view="typing"><span>⌨️</span><small>Gõ từ</small></button>
+      <button class="bnav-item" data-view="match"><span>⚡</span><small>Ghép cặp</small></button>
+      <button class="bnav-item" data-view="dictionary"><span>📚</span><small>Kho từ</small></button>
+    </nav>
+  </div>
+
+  <!-- Deck Picker Modal -->
+  <div class="modal-backdrop hidden" id="deckModal">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="deckModalTitle">
+      <div class="modal-header">
+        <h3 id="deckModalTitle">Chọn bộ từ vựng để ôn tập</h3>
+        <button class="icon-btn" data-close-modal="deckModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="deckModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Cài đặt học tập & Sao lưu dữ liệu</h3>
+        <button class="icon-btn" data-close-modal="settingsModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <div>
+            <strong>Mục tiêu mỗi ngày (số từ)</strong>
+            <div class="muted small">Gợi ý: 25–40 từ/ngày giúp hoàn thành cả 10 Test trong ~2 tháng</div>
+          </div>
+          <input type="number" id="setDailyGoal" min="5" max="200" step="5" class="input-sm" />
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong>Giọng phát âm mặc định</strong>
+            <div class="muted small">Thay đổi giữa Mỹ (US), Anh (UK), Úc (AU) để quen giọng TOEIC</div>
+          </div>
+          <select id="setAccent" class="select-sm">
+            <option value="en-US">🇺🇸 Anh - Mỹ (en-US)</option>
+            <option value="en-GB">🇬🇧 Anh - Anh (en-GB)</option>
+            <option value="en-AU">🇦🇺 Anh - Úc (en-AU)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong>Tốc độ đọc phát âm</strong>
+            <div class="muted small">Chậm 0.75x khi mới học, 1.0x–1.2x khi luyện phản xạ Listening</div>
+          </div>
+          <select id="setRate" class="select-sm">
+            <option value="0.75">0.75x (Chậm rõ)</option>
+            <option value="1">1.0x (Chuẩn)</option>
+            <option value="1.2">1.2x (Nhanh)</option>
+          </select>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="backup-box">
+          <h4>Sao lưu & Đồng bộ PC ↔ Điện thoại</h4>
+          <p class="muted small">Tiến độ học SRS được lưu tự động trên trình duyệt này. Bạn có thể xuất file <code>.json</code> để sao lưu hoặc chuyển sang điện thoại.</p>
+          <div class="backup-actions">
+            <button class="btn btn-primary btn-sm" id="btnExportBackup">⬇️ Xuất file (.json)</button>
+            <label class="btn btn-secondary btn-sm file-label">
+              ⬆️ Nhập file (.json)
+              <input type="file" id="inputImportBackup" accept="application/json,.json" hidden />
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnCopyBackup">📋 Chép mã sao lưu</button>
+            <button class="btn btn-ghost btn-sm" id="btnPasteBackup">📋 Dán mã khôi phục</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="danger-zone">
+          <div>
+            <strong>Xóa toàn bộ tiến độ học</strong>
+            <div class="muted small">Đưa tất cả 5.304 từ về trạng thái Chưa học</div>
+          </div>
+          <button class="btn btn-danger btn-sm" id="btnResetProgress">Xóa tiến độ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="imgModal">
+    <div class="lightbox-wrap">
+      <button class="lightbox-close" data-close-modal="imgModal" aria-label="Đóng ảnh">✕</button>
+      <img id="lightboxImg" src="" alt="Hình minh họa từ vựng" />
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Scripts: vocab.js loads instantly over file:// AND http:// AND Capacitor -->
+  <script src="data/vocab.js?v=4"></script>
+  <script src="js/srs.js?v=4"></script>
+  <script src="js/speech.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>

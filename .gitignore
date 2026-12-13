@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Raw ETS PDFs (giữ cục bộ trên máy tính, không đẩy file PDF gốc nặng lên Git)
+PDF_ETS2023/
+PDF_ETS2024/
+
+# Capacitor synced copy (GitHub Actions tự chạy `npx cap sync android`)
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/capacitor-cordova-android-plugins/
+
+# Android / Gradle build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+
+# Python & OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
